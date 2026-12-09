@@ -1,5 +1,5 @@
 import type { TraceStep } from "@/components/trace/Trace";
-import { projects } from "@/data/projects";
+import { shippedProjects } from "@/data/projects";
 
 // Shared by the intro and the link preview image (opengraph-image.tsx).
 
@@ -16,7 +16,7 @@ export const INTRO_STEPS: TraceStep[] = [
   {
     label: "tool",
     call: 'search("projects")',
-    result: `${projects.length} shipped · Trackery live in production`,
+    result: `${shippedProjects.length} shipped · Trackery live in production`,
   },
   { label: "check", call: "every claim has a source", result: "✓" },
 ];
@@ -48,7 +48,7 @@ export const INTRO_SOURCES = [
   {
     kind: "projects",
     file: "projects.md",
-    title: `${projects.length} projects shipped`,
+    title: `${shippedProjects.length} projects shipped`,
     detail: "Trackery · live in production",
     targets: ["stat-0", "stat-1", "stat-3"],
     colour: [140, 222, 184],

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { projects } from "@/data/projects";
+import { projects, shippedProjects } from "@/data/projects";
 import { usesTech } from "@/data/stack";
 import { Reveal } from "@/components/ui/Reveal";
 import { Eyebrow } from "@/components/ui/Eyebrow";
@@ -13,7 +13,14 @@ import { ProjectCard } from "./work/ProjectCard";
 import { StackFilter } from "./work/StackFilter";
 
 const NUMBER_WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+const inWords = (n: number) => NUMBER_WORDS[n] ?? String(n);
 const numberOf = (project: Project) => projects.indexOf(project) + 1;
+
+// "Six things I've shipped, and one on the way."
+const inProgress = projects.length - shippedProjects.length;
+const HEADING =
+  `${inWords(shippedProjects.length)} things I've shipped` +
+  (inProgress > 0 ? `, and ${inWords(inProgress).toLowerCase()} on the way.` : ".");
 
 export function Work() {
   const [selectedTech, setSelectedTech] = useState<string | null>(null);
@@ -33,7 +40,7 @@ export function Work() {
             <div>
               <Eyebrow file="projects.md" />
               <h2 className="text-4xl md:text-6xl text-white font-light font-display leading-tight">
-                {`${NUMBER_WORDS[projects.length] ?? projects.length} things I've shipped.`}
+                {HEADING}
               </h2>
             </div>
             <p className="text-charcoal-muted text-sm md:text-base max-w-sm leading-relaxed">

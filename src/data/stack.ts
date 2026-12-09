@@ -16,10 +16,11 @@ export const STACK_FILTERS = [
   "Flutter",
 ];
 
-/** Filtering by a tool also finds projects built on it: Next.js is React, FastAPI is Python. */
+/** Filtering by a tool also finds projects built on it: Next.js is React, Supabase is PostgreSQL. */
 export const IMPLIED_TECH: Record<string, string[]> = {
   React: ["Next.js"],
   Python: ["FastAPI", "PyTorch", "LangGraph", "Pydantic", "pytest"],
+  PostgreSQL: ["Supabase"],
 };
 
 export function usesTech(project: Project, tech: string) {

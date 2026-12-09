@@ -1,5 +1,5 @@
 import type { SiteConfig } from "@/types";
-import { projects } from "@/data/projects";
+import { projects, shippedProjects } from "@/data/projects";
 
 export const siteConfig: SiteConfig = {
   name: "Riski Linardi",
@@ -22,7 +22,7 @@ export const siteConfig: SiteConfig = {
   ],
 
   stats: [
-    { value: String(projects.length), label: "Projects shipped" },
+    { value: String(shippedProjects.length), label: "Projects shipped" },
     { value: "Live", label: "App a business runs on daily", live: true },
     { value: "100,000+", label: "Rows of data migrated at NEC" },
     {

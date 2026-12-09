@@ -6,7 +6,7 @@ export const projects: Project[] = [
     id: "trackery",
     title: "Trackery",
     label: ["Live in production", "Desktop app"],
-    live: true,
+    status: "live",
     size: "large",
     type: "desktop",
     tagline:
@@ -84,6 +84,37 @@ export const projects: Project[] = [
     imageSize: { width: 1492, height: 991 },
   },
   {
+    id: "margam",
+    title: "Margam",
+    label: ["Freelance", "Event website"],
+    size: "large",
+    // Mobile first. Its screenshot brings its own browser and phone frames.
+    type: "mobile",
+    tagline:
+      "A storybook website that guests opened from a QR code at a friend's Bharatanatyam dance recital.",
+    metric: { value: "125", label: "visitors, and 14 wishes from guests in the live guestbook" },
+    highlights: [
+      "Guests light a lamp, then swipe through it like a book: the programme, the meaning of each piece, the song lyrics with translations and her teachers.",
+      "On the night, each wish appeared on every phone as soon as it was sent, and lit a lamp in an arch of 108.",
+      "It went quiet on its own while she was on stage, and an admin page ran the rest of the evening from a phone: the guestbook, the music and its volume.",
+    ],
+    note: "I built it solo in three weeks, with the dancer as my client and the show as a deadline that couldn't move. The demo is a public sample: at her request, her story and thank-yous stay with the people who were there, and the wishes you'll see are samples.",
+    underTheHood: [
+      "The page turns are built from scratch: a page follows your finger, a flick carries it over, and a spring settles it the same way at any frame rate. 3D only switches on mid-turn, because iOS Safari won't scroll content inside it.",
+      "Postgres row-level security and column grants in Supabase, so the database enforces the rules: guests can only add a name and a message, and only while the guestbook is open. Admins come from an allowlist checked in the database, not the page.",
+      "Pages only subscribe to Supabase Realtime while they're near the one you're reading, which keeps it inside the free tier. The Supabase client loads on demand, so the lamp can be lit sooner on a weak signal.",
+      "The lamp's sounds, from the match strike to the bell, are synthesised with the Web Audio API, so there's nothing to download. The music runs through Web Audio too, because iPhones ignore an audio element's own volume.",
+      "After the show, I turned her privacy list into a demo mode behind one flag. With no database, a wish you write stays in your own browser, and Playwright confirmed the page talks to no backend at all.",
+    ],
+    tech: ["Next.js", "TypeScript", "Supabase", "Tailwind CSS", "Web Audio API"],
+    links: {
+      live: "https://sushma-margam-showcase.vercel.app/",
+      github: "https://github.com/riskilinardi/sushma-margam-showcase",
+    },
+    image: "/projects/margam.webp",
+    imageSize: { width: 1200, height: 900 },
+  },
+  {
     id: "fakenews-bert",
     title: "Fake News Classifier",
     label: ["Personal", "ML"],
@@ -155,3 +186,5 @@ export const projects: Project[] = [
     imageSize: { width: 1002, height: 734 },
   },
 ];
+
+export const shippedProjects = projects.filter((p) => p.status !== "in-progress");

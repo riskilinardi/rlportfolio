@@ -16,8 +16,8 @@ export interface Project {
   title: string;
   /** Label parts shown above the title, joined with a middle dot. */
   label: string[];
-  /** Highlights the first label part as live in production. */
-  live?: boolean;
+  /** Turns the first label part into a status pill. In-progress projects don't count as shipped. */
+  status?: "live" | "in-progress";
   /** Large projects get a full-width card; compact ones share a row. */
   size: "large" | "compact";
   type: ProjectType;

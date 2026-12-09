@@ -44,12 +44,17 @@ export function ProjectLabel({
             <span aria-hidden="true" className="w-6 text-center text-charcoal-muted-deep">
               {i > 0 ? "·" : ""}
             </span>
-            {project.live && i === 0 ? (
+            {project.status === "live" && i === 0 ? (
               <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 font-medium">
                 <span className="relative flex w-1.5 h-1.5">
                   <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-75" />
                   <span className="relative rounded-full w-1.5 h-1.5 bg-emerald-400" />
                 </span>
+                {part}
+              </span>
+            ) : project.status === "in-progress" && i === 0 ? (
+              <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-300 font-medium">
+                <span className="rounded-full w-1.5 h-1.5 bg-amber-400" />
                 {part}
               </span>
             ) : (

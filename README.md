@@ -8,7 +8,7 @@ I'm a software engineer in Singapore who builds full-stack and AI apps. This sit
 
 - **An intro that answers "Who is Riski Linardi?" as an agent trace.** The agent searches, sources land as cards (on anything bigger than a phone), and the answer forms out of particles before it becomes the page's headline. The dot grid behind it is a single WebGL draw call. It plays once per tab, never with reduced motion, and any click, key, scroll or tap skips it. Want to see it again? Open `/?intro`, or pick "Replay the intro" in Ask my portfolio. No WebGL? You get a plain CSS dot grid instead.
 - **Ask my portfolio** (`Ctrl K` / `⌘K`): a command palette that answers a few common questions, jumps to sections, copies my email and doubles as the mobile menu. There's no LLM behind it, and that's on purpose. The answers are written by hand from what's already on the page, so it can't make anything up about me. Typing a question just matches keywords.
-- **Six projects**, filterable by stack, each linking to a live demo or the source where there is one.
+- **Seven projects**, filterable by stack, each linking to a live demo or the source where there is one.
 
 ## A few things that bit me
 
