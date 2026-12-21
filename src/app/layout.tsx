@@ -6,8 +6,12 @@ import { Analytics } from "@vercel/analytics/next";
 import { siteConfig } from "@/data/site";
 import "./globals.css";
 
+// The real italic rather than a slanted roman, plus the WONK axis (see
+// globals.css). WONK is nearly free; adding SOFT and opsz tripled the files.
 const fraunces = Fraunces({
   subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["WONK"],
   variable: "--font-fraunces",
   display: "swap",
 });

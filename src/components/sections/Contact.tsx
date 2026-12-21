@@ -1,5 +1,4 @@
 import { ArrowUpRight, Mail, MapPin } from "lucide-react";
-import { softGlow } from "@/components/effects/AuroraBackground";
 import { SOCIAL_ICONS } from "@/components/ui/brand-icons";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { Eyebrow } from "@/components/ui/Eyebrow";
@@ -10,15 +9,8 @@ export function Contact() {
   return (
     <section
       id="contact"
-      className="relative px-6 md:px-10 py-24 md:py-40 overflow-hidden"
+      className="relative px-6 md:px-10 py-20 md:py-32 overflow-hidden"
     >
-      <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
-        <div
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[1040px] h-[1040px] opacity-20"
-          style={{ background: softGlow("88, 166, 255") }}
-        />
-      </div>
-
       <Reveal animation="scaleUp">
         <div className="relative max-w-5xl mx-auto text-center">
           <Eyebrow file="contact.md" className="mb-6" />
@@ -35,7 +27,7 @@ export function Contact() {
           <div className="flex flex-wrap items-center justify-center gap-3">
             <a
               href={`mailto:${siteConfig.email}`}
-              className="group inline-flex items-center gap-3 px-6 md:px-8 py-4 md:py-5 rounded-full bg-white text-slate-900 text-sm md:text-base font-medium hover:shadow-[0_0_60px_rgba(88,166,255,0.6)] transition-shadow"
+              className="group inline-flex items-center gap-3 px-6 md:px-8 py-4 md:py-5 rounded-full bg-white text-slate-900 text-sm md:text-base font-medium hover:shadow-[0_0_60px_rgba(124,178,255,0.6)] transition-shadow"
             >
               <Mail size={18} />
               <span>{siteConfig.email}</span>

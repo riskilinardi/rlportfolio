@@ -1,20 +1,22 @@
+import { CALL_OFF_SCROLL } from "@/lib/sky";
 import {
+  FLYER,
   HEADLINE_PAINT_MS,
   MAX_HITS,
   MAX_HOLES,
   MAX_RIPPLES,
   MAX_SOURCES,
   MAX_STREAMS,
-  PAGE_GRID,
   SEARCH_R,
   SEARCH_TAU,
 } from "./config";
 
 /*
  * One vertex shader draws everything as points. aKind 0 is a grid dot, moved
- * by ripples, lit by hits and streams. Anything else is an evidence particle:
- * kind = 1, +1 if its answer point is a highlighted word, +2 if its headline
- * point is. Times are in seconds; -1 means "not yet".
+ * by ripples, lit by hits and streams. 1 to 4 is an evidence particle: kind =
+ * 1, +1 if its answer point is a highlighted word, +2 if its headline point
+ * is. FLYER is one that flies on from the headline to a star. Times are in
+ * seconds; -1 means "not yet".
  */
 export const VERTEX_SHADER = `
 precision highp float;
@@ -51,9 +53,9 @@ varying float vSprite;
 varying float vHalo;
 
 const vec3 ANSWER_WHITE = vec3(0.85, 0.94, 1.0);
-const vec3 ANSWER_BLUE = vec3(0.47, 0.75, 1.0);
+const vec3 ANSWER_BLUE = vec3(0.66, 0.80, 1.0);
 const vec3 HEADLINE_WHITE = vec3(0.95, 0.98, 1.0);
-const vec3 HEADLINE_BLUE = vec3(0.40, 0.68, 1.0);
+const vec3 HEADLINE_BLUE = vec3(0.66, 0.80, 1.0);
 
 float easeInOut(float t) {
   return t < 0.5 ? 4.0 * t * t * t : 1.0 - pow(-2.0 * t + 2.0, 3.0) * 0.5;
@@ -62,6 +64,11 @@ float easeInOut(float t) {
 vec2 bezier(vec2 a, vec2 c, vec2 b, float t) {
   float u = 1.0 - t;
   return u * u * a + 2.0 * u * t * c + t * t * b;
+}
+
+vec2 cubic(vec2 a, vec2 c1, vec2 c2, vec2 b, float t) {
+  float u = 1.0 - t;
+  return u * u * u * a + 3.0 * u * u * t * c1 + 3.0 * u * t * t * c2 + t * t * t * b;
 }
 
 vec3 sourceColour(float s) {
@@ -176,16 +183,36 @@ void main() {
     if (glow > 0.001) colour = mix(tintSum / glow, vec3(1.0), clamp(lit - 1.1, 0.0, 0.4));
     halo = alpha > 0.12 ? 0.55 : 0.0;
 
-    // Handoff: slide onto the nearest line of the page grid, then fade out.
+    // Handoff: the screen powers down. The grid goes out from its edges in,
+    // the middle last, as the view tilts up to the sky (night-sky/engine.ts).
     if (uReleaseAt > 0.0) {
-      float p = easeInOut(clamp((uTime - uReleaseAt - aSeed.x * 0.15) / 0.85, 0.0, 1.0));
-      vec2 delta = floor(aHome / ${PAGE_GRID}.0 + 0.5) * ${PAGE_GRID}.0 - aHome;
-      vec2 toLine = abs(delta.x) < abs(delta.y) ? vec2(delta.x, 0.0) : vec2(0.0, delta.y);
-      pos = mix(pos, aHome + toLine, p);
-      float fadeOut = 1.0 - clamp((uTime - uReleaseAt - 0.9) / 0.7, 0.0, 1.0);
-      alpha = mix(alpha, 0.1, p) * fadeOut;
-      colour = mix(colour, vec3(0.75, 0.85, 1.0), p);
+      float off = 0.35 * (1.0 - clamp((length(q) - 0.15) / 0.5, 0.0, 1.0));
+      alpha *= 1.0 - smoothstep(off, off + 0.3, uTime - uReleaseAt);
       halo = 0.0;
+    }
+  } else if (aKind > ${(FLYER - 0.5).toFixed(1)}) {
+    // 4. Flying on from a headline letter to one of the brightest stars, then
+    // going out as the star comes out. aTarget follows the star as the view
+    // moves; aTarget2 is when it leaves (from the release) and how long it flies.
+    float t = uTime - uReleaseAt - aTarget2.x;
+    if (uReleaseAt > 0.0 && t > 0.0) {
+      float e = easeInOut(clamp(t / aTarget2.y, 0.0, 1.0));
+      vec2 from = aHome + uHeadlineShift;
+      vec2 d = aTarget - from;
+      // Up off the letter, then out on a curve. They all turn the same way,
+      // so together they swirl.
+      vec2 side = vec2(-d.y, d.x) * (0.1 + 0.08 * aSeed.x);
+      vec2 lift = vec2(0.0, -25.0 - 25.0 * aSeed.y);
+      pos = cubic(from, from + d * 0.3 + side + lift, from + d * 0.7 + side * 0.6, aTarget, e);
+      pos.x += sin(e * 7.0 + aSeed.y * 6.28) * 4.0 * sin(3.1416 * e);
+      float landed = t - aTarget2.y;
+      float glint = landed >= 0.0 ? exp(-landed / 0.2) : 0.0;
+      alpha = 0.75 * (1.0 - clamp(landed / 0.45, 0.0, 1.0));
+      // Scrolling calls it off (see lib/sky.ts): they fade as the headline moves away.
+      alpha *= 1.0 - smoothstep(${(CALL_OFF_SCROLL * 0.4).toFixed(1)}, ${CALL_OFF_SCROLL.toFixed(1)}, abs(uHeadlineShift.y));
+      radius = 1.3 + 0.55 * sin(3.1416 * e) + 1.5 * glint;
+      halo = 0.4 + 0.4 * glint;
+      colour = mix(aSource > 0.5 ? HEADLINE_BLUE : HEADLINE_WHITE, vec3(1.0), glint);
     }
   } else if (uFormAt >= 0.0) {
     vec2 target = aTarget + uAnswerShift;

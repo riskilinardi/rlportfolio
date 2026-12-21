@@ -1,17 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --color-charcoal-bg: #0d1117;
-  --color-charcoal-surface: #161b22;
-  --color-charcoal-border-hi: #30363d;
-  --color-charcoal-text: #e6edf3;
-  --color-charcoal-muted: #8b949e;
-  /* 5.1:1 on the page background: WCAG AA for small text. */
-  --color-charcoal-muted-deep: #7d8590;
+  /* Night blues. The "charcoal" names are left over from an older palette. */
+  --color-charcoal-bg: #070a13;
+  --color-charcoal-surface: #0e1322;
+  --color-charcoal-border-hi: #283049;
+  --color-charcoal-text: #e7ecf6;
+  --color-charcoal-muted: #9aa3b9;
+  /* 5.6:1 on the page background and 5.3:1 on surfaces: WCAG AA for small text. */
+  --color-charcoal-muted-deep: #7f89a3;
 
-  --color-accent: #58a6ff;
-  --color-accent-light: #79c0ff;
-  --color-accent-deep: #1f6feb;
+  /* Starlight. */
+  --color-accent: #7cb2ff;
+  --color-accent-light: #a9cdff;
+  --color-accent-deep: #3b78e7;
 
   --font-display: var(--font-fraunces), serif;
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
@@ -21,8 +23,7 @@
   --animate-hero-in: heroIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-intro-boot: introBoot 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-intro-light: introLight 0.35s ease-out both;
-  --animate-intro-bloom: introBloom 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-text-shimmer: textShimmer 1.6s ease-out 0.15s both;
+  --animate-text-shimmer: lightBand 1.6s ease-out 0.15s both;
 }
 
 html {
@@ -54,40 +55,39 @@ body {
 
 /* ---- Text ---------------------------------------------------------------- */
 
-.text-gradient-blue {
-  background: linear-gradient(135deg, #79c0ff 0%, #58a6ff 50%, #1f6feb 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+/* Fraunces's "wonky" italic, which leans and swings its letters a little,
+   like handwriting. */
+.font-display.italic,
+.font-display .italic {
+  font-variation-settings: "WONK" 1;
 }
 
-/* The intro answer's shimmer: the window slides from the right third of the
-   gradient to the left third, so the light band crosses the words once. */
-.text-shimmer {
-  background: linear-gradient(100deg, #79c0ff 0%, #58a6ff 28%, #e6f1ff 46%, #e6f1ff 50%, #58a6ff 68%, #1f6feb 100%);
-  background-size: 300% 100%;
-  background-position: 0% 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-@keyframes textShimmer {
-  from { background-position: 100% 0; }
-  to   { background-position: 0% 0; }
-}
-
-/* After the intro, one light band crosses the headline's highlighted words. The
-   band is an extra layer that starts and ends outside the words, so they look
-   the same before and after. */
-.text-gradient-blue.headline-seal {
+/*
+ * A band of light crossing words once (the intro's answer, then the hero
+ * headline). The text is painted by its background, so the italic's overhang
+ * needs room: the padding gives it some and the margin takes it back, on
+ * every line (clone).
+ */
+.text-shimmer,
+.headline-seal {
+  padding-inline: 0.14em;
+  margin-inline: -0.14em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   background-image:
-    linear-gradient(100deg, transparent 44%, rgba(236, 245, 255, 0.95) 50%, transparent 56%),
-    linear-gradient(135deg, #79c0ff 0%, #58a6ff 50%, #1f6feb 100%);
+    linear-gradient(100deg, transparent 44%, rgba(255, 255, 255, 0.95) 50%, transparent 56%),
+    linear-gradient(var(--color-accent-light), var(--color-accent-light));
   background-size: 300% 100%, 100% 100%;
+  background-position: 100% 0, 0 0;
   background-repeat: no-repeat;
-  animation: headlineSeal 1.1s cubic-bezier(0.45, 0, 0.55, 1) 1.3s both;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
-@keyframes headlineSeal {
+.headline-seal {
+  animation: lightBand 1.1s cubic-bezier(0.45, 0, 0.55, 1) 1.3s both;
+}
+@keyframes lightBand {
   from { background-position: 100% 0, 0 0; }
   to   { background-position: 0% 0, 0 0; }
 }
@@ -131,11 +131,6 @@ html[data-intro="skip"] #intro {
   from { opacity: 0.15; transform: scale(0.6); }
   to   { opacity: 1; transform: none; }
 }
-@keyframes introBloom {
-  0%   { opacity: 0; transform: scale(0.35); }
-  30%  { opacity: 1; }
-  100% { opacity: 0; transform: scale(2.2); }
-}
 
 /* A light running once around a Source card's border, in the card's colour
    (--source is an "r, g, b" triplet). Four edge strips with sliding gradients:
@@ -155,7 +150,7 @@ html[data-intro="skip"] #intro {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(var(--edge), transparent 0%, rgba(var(--source, 121, 192, 255), 0.95) 60%, rgba(255, 255, 255, 0.95) 85%, transparent 100%);
+  background: linear-gradient(var(--edge), transparent 0%, rgba(var(--source, 169, 205, 255), 0.95) 60%, rgba(255, 255, 255, 0.95) 85%, transparent 100%);
   /* Longhands: the minifier turns a nameless `animation` shorthand into a zero duration. */
   animation-duration: 0.27s;
   animation-timing-function: linear;
@@ -183,7 +178,7 @@ html[data-intro="skip"] #intro {
   position: absolute;
   inset: -45% -6%;
   pointer-events: none;
-  background: radial-gradient(ellipse at 50% 50%, rgba(121, 192, 255, 0.2) 0%, rgba(31, 111, 235, 0.08) 45%, transparent 72%);
+  background: radial-gradient(ellipse at 50% 50%, rgba(169, 205, 255, 0.2) 0%, rgba(59, 120, 231, 0.08) 45%, transparent 72%);
   animation: answerGlow 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes answerGlow {
@@ -215,29 +210,6 @@ html[data-intro="skip"] #intro {
 @keyframes revealLeft  { from { opacity: 0; transform: translateX(-28px); } }
 @keyframes revealRight { from { opacity: 0; transform: translateX(28px); } }
 @keyframes revealScale { from { opacity: 0; transform: scale(0.96); } }
-
-/* The trace rail's line fills with scroll progress. */
-.trace-rail-fill { transform: scaleY(0); }
-@supports (animation-timeline: scroll()) {
-  .trace-rail-fill {
-    animation: railFill linear both;
-    animation-timeline: scroll(root);
-  }
-}
-@keyframes railFill {
-  from { transform: scaleY(0); }
-  to   { transform: scaleY(1); }
-}
-
-/* ---- Background ---------------------------------------------------------- */
-
-.grid-overlay {
-  background-image:
-    linear-gradient(white 1px, transparent 1px),
-    linear-gradient(90deg, white 1px, transparent 1px);
-  background-size: 80px 80px;
-  opacity: 0.025;
-}
 
 @media (prefers-reduced-motion: reduce) {
   *,

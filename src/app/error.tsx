@@ -18,7 +18,7 @@ export default function Error({
   return (
     <main className="relative min-h-screen flex items-center justify-center px-6 bg-charcoal-bg">
       <div className="max-w-md text-center">
-        <div className="text-xs uppercase tracking-[0.2em] text-charcoal-muted-deep mb-4 font-mono">
+        <div className="text-sm text-charcoal-muted-deep mb-4">
           Something went wrong
         </div>
 
@@ -34,7 +34,7 @@ export default function Error({
         <div className="flex items-center justify-center gap-3">
           <button
             onClick={reset}
-            className="px-5 py-2.5 rounded-full bg-white text-slate-900 text-sm font-medium hover:shadow-[0_0_30px_rgba(88,166,255,0.4)] transition-shadow"
+            className="px-5 py-2.5 rounded-full bg-white text-slate-900 text-sm font-medium hover:shadow-[0_0_30px_rgba(124,178,255,0.4)] transition-shadow"
           >
             Try again
           </button>

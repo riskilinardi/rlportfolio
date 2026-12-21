@@ -139,6 +139,7 @@ export const projects: Project[] = [
     },
     image: "/projects/fakenews.webp",
     imageSize: { width: 711, height: 491 },
+    lightImage: true,
   },
   {
     id: "howlennz",

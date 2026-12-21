@@ -3,14 +3,19 @@
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { copyText } from "@/lib/actions";
+import { shootingStar } from "@/lib/sky";
 
-/** Copies the email address, for visitors whose mailto links open nothing (webmail users). */
+/**
+ * Copies the email address, for visitors whose mailto links open nothing
+ * (webmail users). Copying also sends a shooting star across the sky.
+ */
 export function CopyEmailButton({ email }: { email: string }) {
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
     if (await copyText(email)) {
       setCopied(true);
+      shootingStar();
       setTimeout(() => setCopied(false), 1800);
     }
   };

@@ -33,7 +33,7 @@ export function NotFoundTerminal() {
   const answered = reached > steps.length * 2;
 
   return (
-    <div className="w-full max-w-2xl rounded-2xl border border-white/10 bg-charcoal-surface/85 shadow-[0_30px_120px_-20px_rgba(31,111,235,0.4)] overflow-hidden animate-intro-boot">
+    <div className="w-full max-w-2xl rounded-2xl border border-white/10 bg-charcoal-surface/85 shadow-[0_30px_120px_-20px_rgba(59,120,231,0.4)] overflow-hidden animate-intro-boot">
       <div className="flex items-center gap-2 px-4 py-3 border-b border-white/5">
         {WINDOW_LIGHTS.map((colour, i) => (
           <span
@@ -62,13 +62,13 @@ export function NotFoundTerminal() {
           <div>
             <h1 className="font-display text-xl sm:text-2xl leading-snug text-white">
               This page does not exist, but{" "}
-              <span className="italic text-gradient-blue">the rest of the site does</span>.
+              <span className="italic text-accent-light">the rest of the site does</span>.
             </h1>
             <div className="mt-5 flex flex-wrap gap-3 font-sans">
               <Link
                 href="/"
                 tabIndex={answered ? 0 : -1}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-slate-900 text-sm font-medium hover:shadow-[0_0_30px_rgba(88,166,255,0.45)] transition-shadow"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-slate-900 text-sm font-medium hover:shadow-[0_0_30px_rgba(124,178,255,0.45)] transition-shadow"
               >
                 <ArrowLeft size={14} />
                 Back home

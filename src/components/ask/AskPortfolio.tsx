@@ -28,6 +28,7 @@ import { askQuestions, type AskQuestion } from "@/data/ask";
 import { siteConfig } from "@/data/site";
 import { askStore, useAskOpen, useShortcutLabel } from "@/lib/ask";
 import { copyText, replayIntro, scrollToId } from "@/lib/actions";
+import { shootingStar } from "@/lib/sky";
 import { traceTimes, useTimeline } from "@/lib/useTimeline";
 
 /*
@@ -129,7 +130,10 @@ export function AskPortfolio() {
 function AskPanel() {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
-  const [running, setRunning] = useState<AskQuestion | null>(null);
+  // Opened from one of the hero's questions: start on its answer.
+  const [running, setRunning] = useState<AskQuestion | null>(
+    () => askQuestions.find((q) => q.id === askStore.waiting()) ?? null,
+  );
   const [copied, setCopied] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const traceRef = useRef<HTMLDivElement>(null);
@@ -143,6 +147,7 @@ function AskPanel() {
 
   // Lock page scroll while open, and hand focus back when closed.
   useEffect(() => {
+    askStore.clearWaiting();
     const previous = document.activeElement as HTMLElement | null;
     setPageScrollLocked(true);
     return () => {
@@ -174,6 +179,7 @@ function AskPanel() {
   const copyEmail = async () => {
     if (await copyText(siteConfig.email)) {
       setCopied(true);
+      shootingStar();
       setTimeout(() => setCopied(false), 1800);
     }
   };
@@ -252,7 +258,7 @@ function AskPanel() {
         aria-modal="true"
         aria-label="Ask my portfolio"
         onKeyDown={onKeyDown}
-        className="relative w-full max-w-xl rounded-2xl border border-white/10 bg-charcoal-surface shadow-[0_30px_120px_-20px_rgba(31,111,235,0.45)] overflow-hidden"
+        className="relative w-full max-w-xl rounded-2xl border border-white/10 bg-charcoal-surface shadow-[0_30px_120px_-20px_rgba(59,120,231,0.45)] overflow-hidden"
         initial={{ opacity: 0, y: 12, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 8, scale: 0.98 }}
@@ -335,7 +341,7 @@ function AskPanel() {
 
               {groups.map((group) => (
                 <div key={group.title} role="group" aria-label={group.title} className="mb-1">
-                  <div className="px-4 pt-2 pb-1 font-mono text-[10px] uppercase tracking-[0.2em] text-charcoal-muted-deep">
+                  <div className="px-4 pt-2 pb-1 text-xs text-charcoal-muted-deep">
                     {group.title}
                   </div>
                   {group.items.map((item) => {
@@ -451,7 +457,7 @@ function TraceRun({
               type="button"
               tabIndex={answered ? 0 : -1}
               onClick={() => onScroll(action.target)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-slate-900 text-sm font-medium hover:shadow-[0_0_30px_rgba(88,166,255,0.45)] transition-shadow"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-slate-900 text-sm font-medium hover:shadow-[0_0_30px_rgba(124,178,255,0.45)] transition-shadow"
             >
               {action.label}
               <ArrowUpRight size={14} />
@@ -461,7 +467,7 @@ function TraceRun({
               type="button"
               tabIndex={answered ? 0 : -1}
               onClick={onCopy}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-slate-900 text-sm font-medium hover:shadow-[0_0_30px_rgba(88,166,255,0.45)] transition-shadow"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-slate-900 text-sm font-medium hover:shadow-[0_0_30px_rgba(124,178,255,0.45)] transition-shadow"
             >
               {copied ? <Check size={14} /> : <Copy size={14} />}
               {copied ? "Email copied" : action.label}

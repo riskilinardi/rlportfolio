@@ -2,11 +2,14 @@
 
 import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 import type { Rgb } from "@/lib/colour";
+import { starTargets, type StarTargets } from "@/lib/sky";
 import {
   DEFAULT_LIGHT,
   FLOATS,
+  FLYER,
   GRID,
   HALF,
+  HEADLINE_PAINT_MS,
   MAX_HITS,
   MAX_HOLES,
   MAX_RIPPLES,
@@ -23,7 +26,8 @@ import { FRAGMENT_SHADER, VERTEX_SHADER } from "./shaders";
 /*
  * The intro's dot grid as a WebGL point field, so every dot can move: search
  * shockwaves, light streaming into the Source cards, particles that pour out
- * of the cards to form the answer, and then paint the hero headline.
+ * of the cards to form the answer, then paint the hero headline, and some fly
+ * on from there to become the brightest stars in the sky behind the page.
  *
  * Dots are never drawn over the "occluders" (the terminal and the cards).
  * Without WebGL it renders nothing and the CSS dot grid stays visible.
@@ -71,7 +75,11 @@ interface Field {
   occluders: HTMLElement[];
   holes: Float32Array;
   answer: Tracked | null;
-  headline: Tracked | null;
+  /** With the points sampled from it: x, y, highlight. */
+  headline: (Tracked & { points: number[] }) | null;
+  /** Particles flying on to stars, drawn after the rest: one for each star the sky picked. */
+  flyers: Float32Array;
+  sky: StarTargets | null;
   funnel: Point;
   formAt: number;
   revealAt: number;
@@ -98,6 +106,52 @@ function inHoles(field: Field, x: number, y: number) {
     if (right > left && x > left && x < right && y > top && y < bottom) return true;
   }
   return false;
+}
+
+// Flying on to the stars, in seconds from the release: they leave the headline
+// just after it's painted, and the furthest fly longest. The shader takes
+// 0.45s to put one out, so all are done within STARS_LIT_MS.
+const LEAVE_AT = HEADLINE_PAINT_MS / 1000 + 0.1;
+const LEAVE_SPREAD = 0.35;
+const FLY_MIN = 0.9;
+const FLY_MAX = 1.5;
+
+/**
+ * Sends particles up from the headline, each to one of the brightest stars
+ * above it or beside it, from the nearest of a random spread of points on the
+ * letters. Going up, they also stay clear of the text below.
+ */
+function launch(field: Field, sky: StarTargets) {
+  const { headline, view } = field;
+  if (!headline) return;
+  const { points, box } = headline;
+  const total = points.length / 3;
+  const count = Math.min(Math.floor(total / 4), view.width * view.height > 700_000 ? 150 : 60);
+  const stars = sky.pick(count, box.bottom);
+  if (!stars.length) return;
+
+  const candidates = new Set<number>();
+  while (candidates.size < stars.length * 4) candidates.add(Math.floor(Math.random() * total));
+  const free = [...candidates];
+
+  const flyers = new Float32Array(stars.length * FLOATS);
+  const landAt: number[] = [];
+  stars.forEach((star, j) => {
+    const away = (p: number) => Math.hypot(points[p * 3] - star.x, points[p * 3 + 1] - star.y);
+    let best = 0;
+    for (let c = 1; c < free.length; c++) if (away(free[c]) < away(free[best])) best = c;
+    const p = free.splice(best, 1)[0];
+    const [x, y, highlight] = points.slice(p * 3, p * 3 + 3);
+    const leave = LEAVE_AT + Math.random() * LEAVE_SPREAD;
+    const flight = FLY_MIN + (FLY_MAX - FLY_MIN) * Math.min(1, Math.hypot(star.x - x, star.y - y) / 1200);
+    flyers.set([x, y, star.x, star.y, leave, flight, Math.random(), Math.random(), FLYER, highlight], j * FLOATS);
+    landAt.push(leave + flight);
+  });
+
+  sky.land(landAt);
+  field.sky = sky;
+  field.flyers = flyers;
+  field.upload();
 }
 
 export function SignalField({ ref }: { ref: Ref<SignalFieldHandle> }) {
@@ -204,7 +258,8 @@ export function SignalField({ ref }: { ref: Ref<SignalFieldHandle> }) {
 
       field.particles = particles;
       field.answer = { el: answerEl, box: answer.box };
-      field.headline = headline?.points.length && headlineEl ? { el: headlineEl, box: headline.box } : null;
+      field.headline =
+        headline?.points.length && headlineEl ? { el: headlineEl, box: headline.box, points: headline.points } : null;
       field.funnel = fromCards ? [answer.box.right + 60, answer.box.top + answer.box.height / 2] : [-1, -1];
       field.formAt = field.now();
       field.revealAt = field.formAt + revealMs / 1000;
@@ -217,7 +272,10 @@ export function SignalField({ ref }: { ref: Ref<SignalFieldHandle> }) {
       const field = fieldRef.current;
       if (!field) return false;
       field.releaseAt = field.now();
-      return Boolean(field.headline && field.particles.length);
+      const painted = Boolean(field.headline && field.particles.length);
+      const sky = starTargets();
+      if (painted && sky) launch(field, sky);
+      return painted;
     },
   }), []);
 
@@ -301,11 +359,12 @@ export function SignalField({ ref }: { ref: Ref<SignalFieldHandle> }) {
       grid: [],
       particles: new Float32Array(0),
       upload() {
-        const data = new Float32Array(this.grid.length * FLOATS + this.particles.length);
+        const data = new Float32Array(this.grid.length * FLOATS + this.particles.length + this.flyers.length);
         this.grid.forEach(([x, y], i) =>
           data.set([x, y, x, y, x, y, Math.random(), Math.random(), 0, 0], i * FLOATS),
         );
         data.set(this.particles, this.grid.length * FLOATS);
+        data.set(this.flyers, this.grid.length * FLOATS + this.particles.length);
         gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
         gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
         vertexCount = data.length / FLOATS;
@@ -321,6 +380,8 @@ export function SignalField({ ref }: { ref: Ref<SignalFieldHandle> }) {
       holes: new Float32Array(MAX_HOLES * 4),
       answer: null,
       headline: null,
+      flyers: new Float32Array(0),
+      sky: null,
       funnel: [-1, -1],
       formAt: -1,
       revealAt: -1,
@@ -364,6 +425,14 @@ export function SignalField({ ref }: { ref: Ref<SignalFieldHandle> }) {
       });
       const answerShift = shiftOf(field.answer);
       const headlineShift = shiftOf(field.headline);
+      // Flyers follow their stars, which move as the page scrolls and the mouse turns the view.
+      if (field.sky && field.flyers.length) {
+        const at = field.sky.positions();
+        for (let j = 0; j * FLOATS < field.flyers.length; j++) {
+          field.flyers.set(at.subarray(j * 2, j * 2 + 2), j * FLOATS + 2);
+        }
+        gl.bufferSubData(gl.ARRAY_BUFFER, (field.grid.length * FLOATS + field.particles.length) * 4, field.flyers);
+      }
 
       gl.uniform2f(u.view, field.view.width, field.view.height);
       gl.uniform1f(u.scale, scale);

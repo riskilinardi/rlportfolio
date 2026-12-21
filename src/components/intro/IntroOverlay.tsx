@@ -28,7 +28,9 @@ import {
  * The intro: an agent trace answering "Who is Riski Linardi?". Searches light
  * up the dot grid and fill the Source cards, the evidence forms the answer,
  * and at the handoff the answer paints the hero headline while each card flies
- * into the stat it backs up.
+ * into the stat it backs up. The view tilts up from the horizon to the night
+ * sky behind the page, and some of the headline's particles fly on to become
+ * its brightest stars.
  *
  * It plays once per tab once fonts and the page have loaded (layout.tsx
  * decides before first paint), never with reduced motion; ?intro replays it.
@@ -247,12 +249,13 @@ export function IntroOverlay() {
       }`}
     >
       {/* 0.999, not 1: a fully opaque layer lets Chrome skip drawing the page
-          underneath, which then all had to be drawn in the handoff's first frame. */}
+          underneath, which then all had to be drawn in the handoff's first frame.
+          It clears quickly at the handoff, so the sky is there as the view tilts up. */}
       <motion.div
         className="absolute inset-0 bg-charcoal-bg"
         initial={false}
         animate={{ opacity: leaving ? 0 : 0.999 }}
-        transition={{ duration: 1.1, delay: leaving ? 0.2 : 0, ease: [0.45, 0, 0.55, 1] }}
+        transition={{ duration: 0.8, ease: [0.33, 0, 0.2, 1] }}
       >
         {/* CSS fallback grid, hidden once the WebGL field is drawing. */}
         <div
@@ -264,28 +267,25 @@ export function IntroOverlay() {
             WebkitMaskImage: "radial-gradient(ellipse at 50% 45%, black 15%, transparent 65%)",
           }}
         />
-        <div
-          className="absolute inset-0 transition-opacity duration-700"
-          style={{
-            opacity: glow,
-            background: "radial-gradient(ellipse at 50% 45%, rgba(31,111,235,0.24) 0%, transparent 60%)",
-          }}
-        />
-        {leaving && (
-          // Smaller on phones, where most of it would be off screen anyway.
-          <div
-            className="absolute left-1/2 top-1/2 w-[44rem] h-[44rem] -ml-[22rem] -mt-[22rem] md:w-[70rem] md:h-[70rem] md:-ml-[35rem] md:-mt-[35rem] rounded-full animate-intro-bloom"
-            style={{
-              background:
-                "radial-gradient(circle, rgba(121,192,255,0.32) 0%, rgba(31,111,235,0.14) 32%, transparent 62%)",
-            }}
-          />
-        )}
         <div className="absolute bottom-6 inset-x-0 text-center font-mono text-[11px] text-charcoal-muted-deep">
           <span className="hidden sm:inline">Click or press any key to skip</span>
           <span className="sm:hidden">Tap to skip</span>
         </div>
       </motion.div>
+
+      {/* At the handoff the glow doesn't switch off: it spreads out and thins
+          away over the sky, outlasting the backdrop. */}
+      <motion.div
+        className="absolute inset-0 pointer-events-none"
+        style={{ background: "radial-gradient(ellipse at 50% 45%, rgba(59,120,231,0.24) 0%, transparent 60%)" }}
+        initial={false}
+        animate={leaving ? { opacity: 0, transform: "scale(1.8)" } : { opacity: glow, transform: "scale(1)" }}
+        transition={
+          leaving
+            ? { opacity: { duration: 1.4, ease: "easeInOut" }, transform: { duration: 1.4, ease: [0.22, 1, 0.36, 1] } }
+            : { duration: 0.7 }
+        }
+      />
 
       <div
         ref={rowRef}
@@ -294,19 +294,19 @@ export function IntroOverlay() {
         <div ref={terminalDepthRef} className="w-full max-w-2xl">
           <motion.div
             initial={false}
-            animate={leaving ? { opacity: 0, transform: "scale(1.04)" } : { opacity: 1, transform: "scale(1)" }}
+            animate={leaving ? { opacity: 0, transform: "scale(0.98)" } : { opacity: 1, transform: "scale(1)" }}
             transition={{ duration: 0.75, ease: [0.45, 0, 0.55, 1] }}
           >
             <div
               ref={terminalRef}
-              className="relative rounded-2xl border border-white/10 bg-charcoal-surface/95 shadow-[0_30px_120px_-20px_rgba(31,111,235,0.4)] overflow-hidden animate-intro-boot"
+              className="relative rounded-2xl border border-white/10 bg-charcoal-surface/95 shadow-[0_30px_120px_-20px_rgba(59,120,231,0.4)] overflow-hidden animate-intro-boot"
             >
               {/* Glass sheen that follows the mouse. */}
               <div
                 ref={sheenRef}
                 className="pointer-events-none absolute -left-[260px] -top-[260px] w-[520px] h-[520px] rounded-full transition-opacity duration-500"
                 style={{
-                  background: "radial-gradient(circle, rgba(121,192,255,0.07) 0%, transparent 60%)",
+                  background: "radial-gradient(circle, rgba(169,205,255,0.07) 0%, transparent 60%)",
                   transform: "translate3d(-9999px, -9999px, 0)",
                 }}
               />
@@ -347,7 +347,7 @@ export function IntroOverlay() {
                     >
                       {INTRO_ANSWER.before}
                       <span
-                        className={`italic ${progress.answer ? "text-shimmer animate-text-shimmer" : "text-gradient-blue"}`}
+                        className={`italic ${progress.answer ? "text-shimmer animate-text-shimmer" : "text-accent-light"}`}
                       >
                         {INTRO_ANSWER.highlight}
                       </span>
@@ -370,7 +370,7 @@ export function IntroOverlay() {
 
         <div ref={sourcesRef} className="hidden lg:flex w-72 shrink-0 flex-col justify-center gap-3">
           <div
-            className={`font-mono text-[10px] uppercase tracking-[0.2em] text-charcoal-muted-deep transition-opacity duration-300 ${
+            className={`font-mono text-[11px] text-charcoal-muted-deep transition-opacity duration-300 ${
               leaving ? "opacity-0" : ""
             }`}
           >

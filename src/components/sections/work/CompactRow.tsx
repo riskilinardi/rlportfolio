@@ -20,6 +20,13 @@ function CompactCard({ project, number }: { project: Project; number: number }) 
               sizes="(max-width: 640px) 85vw, (max-width: 1024px) 60vw, 30vw"
               className={project.type === "mobile" ? "object-contain" : "object-cover object-top"}
             />
+            {project.lightImage && (
+              // A white page would glare among the dark cards; it brightens when you point at it.
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-charcoal-bg/45 transition-opacity duration-500 group-hover:opacity-0"
+              />
+            )}
           </div>
         )}
         <ProjectLabel project={project} number={number} compact />

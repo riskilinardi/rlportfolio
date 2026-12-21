@@ -1,5 +1,4 @@
-import { AuroraBackground } from "@/components/effects/AuroraBackground";
-import { CursorSpotlight } from "@/components/effects/CursorSpotlight";
+import { NightSky } from "@/components/effects/night-sky/NightSky";
 import { IntroOverlay } from "@/components/intro/IntroOverlay";
 import { AskPortfolio } from "@/components/ask/AskPortfolio";
 import { Navigation } from "@/components/ui/Navigation";
@@ -15,8 +14,7 @@ export default function Home() {
   return (
     <>
       <IntroOverlay />
-      <AuroraBackground />
-      <CursorSpotlight />
+      <NightSky afterIntro />
       <Navigation />
       <TraceRail />
       <AskPortfolio />

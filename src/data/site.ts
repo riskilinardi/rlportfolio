@@ -35,8 +35,12 @@ export const siteConfig: SiteConfig = {
   bio: [
     "I got into software because I like building things that are actually useful: tools that take the repetitive work off someone's plate, so their day runs a little smoother.",
     "My first taste of that was at NEC, where our inventory system replaced a team's spreadsheets. It's still the part of the job I enjoy most.",
-    "Away from the keyboard, I bake. I started baking with my sister, and these days I mostly bake to feed my close friends.",
   ],
+  offKeyboard:
+    "Away from the keyboard, I bake. I started baking with my sister, and these days I mostly bake to feed my close friends.",
 
   photo: "/me.webp",
+  photoCaption: "Hi, I'm Riski",
+
+  skyNote: "PS: these are the real stars above Singapore right now. In the daytime, the sun just hides them.",
 };

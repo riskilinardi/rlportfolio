@@ -34,6 +34,8 @@ export interface Project {
   /** Screenshot path, plus its real size so the frame keeps its shape. */
   image?: string;
   imageSize?: { width: number; height: number };
+  /** A light screenshot: dimmed on the dark page until you point at its card. */
+  lightImage?: boolean;
 }
 
 export type ExperienceType = "work" | "education" | "projects";
@@ -54,6 +56,8 @@ export interface Award {
   year: string;
   issuer: string;
   detail?: string;
+  /** How bright its star is in About, like a real star's magnitude: 0 is the brightest, 3 the faintest. */
+  magnitude?: 0 | 1 | 2 | 3;
 }
 
 export type SocialPlatform = "github" | "linkedin" | "email";
@@ -86,5 +90,11 @@ export interface SiteConfig {
   socials: SocialLink[];
   stats: Stat[];
   bio: string[];
+  /** Life away from the keyboard: under the bio in About. */
+  offKeyboard: string;
   photo: string;
+  /** Written on the bottom of the polaroid in About. */
+  photoCaption: string;
+  /** Under the hero's stats: what the stars behind the page are. */
+  skyNote: string;
 }

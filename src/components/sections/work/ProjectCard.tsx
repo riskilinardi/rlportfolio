@@ -13,7 +13,7 @@ function hostname(url?: string) {
 }
 
 /** The screenshot, in a browser frame (phone screenshots bring their own frames). */
-function ProjectVisual({ project }: { project: Project }) {
+export function ProjectVisual({ project }: { project: Project }) {
   if (!project.image || !project.imageSize) return null;
   const screenshot = (
     <Image
@@ -43,17 +43,21 @@ function ProjectVisual({ project }: { project: Project }) {
   );
 }
 
-/** A full-width project card, with the screenshot alternating sides. */
+/**
+ * On phones and tablets, a card with the screenshot under the text. On wide
+ * screens the frame drops away and the screenshot is pinned beside the text
+ * instead (Work.tsx).
+ */
 export function ProjectCard({
   project,
   number,
-  reversed,
+  step,
   selectedTech,
   onSelectTech,
 }: {
   project: Project;
   number: number;
-  reversed: boolean;
+  step: number;
   selectedTech: string | null;
   onSelectTech: (tech: string) => void;
 }) {
@@ -63,14 +67,8 @@ export function ProjectCard({
     (tag === selectedTech || (IMPLIED_TECH[selectedTech] ?? []).includes(tag));
 
   return (
-    <CardFrame id={`project-${project.id}`}>
-      <div
-        className={`relative rounded-3xl p-6 md:p-10 grid gap-8 lg:gap-12 items-center bg-charcoal-surface ${
-          reversed
-            ? "lg:grid-cols-[2fr_3fr] lg:[&>div:first-child]:order-2"
-            : "lg:grid-cols-[3fr_2fr]"
-        }`}
-      >
+    <CardFrame id={`project-${project.id}`} open step={step}>
+      <div className="relative rounded-3xl p-6 md:p-10 grid gap-8 items-center bg-charcoal-surface lg:bg-transparent lg:rounded-none lg:px-0 lg:py-14 lg:min-h-[72vh] lg:flex lg:flex-col lg:justify-center lg:items-stretch">
         <div>
           <ProjectLabel project={project} number={number} />
 
@@ -95,7 +93,7 @@ export function ProjectCard({
             ))}
           </ul>
 
-          {project.note && <p className="text-xs text-charcoal-muted-deep mb-6">{project.note}</p>}
+          {project.note && <p className="text-sm text-charcoal-muted leading-relaxed mb-6">{project.note}</p>}
 
           {project.underTheHood && <UnderTheHood points={project.underTheHood} />}
 
@@ -124,7 +122,7 @@ export function ProjectCard({
           <ProjectLinks project={project} />
         </div>
 
-        <div>
+        <div className="lg:hidden">
           <ProjectVisual project={project} />
         </div>
       </div>

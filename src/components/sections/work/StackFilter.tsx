@@ -21,7 +21,7 @@ export function StackFilter({
 }) {
   return (
     <div id="stack" className="scroll-mt-24 mb-8">
-      <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-charcoal-muted-deep mb-3">
+      <div className="text-sm text-charcoal-muted-deep mb-3">
         Filter by stack
       </div>
       {/* One swipeable row on phones; wraps from md up. */}

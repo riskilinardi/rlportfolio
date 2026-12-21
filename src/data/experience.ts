@@ -58,26 +58,31 @@ export const awards: Award[] = [
     year: "2025",
     issuer: "IRAS",
     detail: "One of the top scorers again, in Year 2",
+    magnitude: 1,
   },
   {
     title: "IRAS Book Prize · Gold Award",
     year: "2024",
     issuer: "IRAS",
     detail: "One of the top scorers across the whole cohort, all majors, in Year 1",
+    magnitude: 0,
   },
   {
     title: "vSplash Awards · First Runner-up",
     year: "2020",
     issuer: "Singapore Computer Society",
+    magnitude: 2,
   },
   {
     title: "PolyFinTech100 API Hackathon · First Runner-up",
     year: "2020",
     issuer: "PolyFinTech",
+    magnitude: 2,
   },
   {
     title: "Director's Roll of Honour",
     year: "2018",
     issuer: "Republic Polytechnic",
+    magnitude: 3,
   },
 ];

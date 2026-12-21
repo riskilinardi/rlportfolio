@@ -6,16 +6,35 @@ import { ArrowUpRight, ChevronDown, ExternalLink } from "lucide-react";
 import { GithubIcon } from "@/components/ui/brand-icons";
 import type { Project, ProjectMetric } from "@/types";
 
-/** Gradient border. The hover state fades in a second layer, so it never repaints. */
-export function CardFrame({ id, children }: { id: string; children: ReactNode }) {
+/**
+ * Gradient border. The hover state fades in a second layer, so it never repaints.
+ * `open` drops the frame on wide screens (see ProjectCard).
+ */
+export function CardFrame({
+  id,
+  open = false,
+  step,
+  children,
+}: {
+  id: string;
+  open?: boolean;
+  /** Its index among the large projects, for the pinned screenshot (Work.tsx). */
+  step?: number;
+  children: ReactNode;
+}) {
   return (
     <article
       id={id}
-      className="group relative h-full p-px rounded-3xl scroll-mt-24 bg-gradient-to-br from-accent/30 via-charcoal-border-hi/30 to-accent/30"
+      data-project-step={step}
+      className={`group relative h-full p-px rounded-3xl scroll-mt-24 bg-gradient-to-br from-accent/30 via-charcoal-border-hi/30 to-accent/30 ${
+        open ? "lg:h-auto lg:p-0 lg:bg-none lg:rounded-none" : ""
+      }`}
     >
       <div
         aria-hidden="true"
-        className="absolute inset-0 rounded-3xl bg-gradient-to-br from-accent via-accent-deep to-accent opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+        className={`absolute inset-0 rounded-3xl bg-gradient-to-br from-accent via-accent-deep to-accent opacity-0 group-hover:opacity-100 transition-opacity duration-500 ${
+          open ? "lg:hidden" : ""
+        }`}
       />
       {children}
     </article>
@@ -35,8 +54,8 @@ export function ProjectLabel({
   // shifted left by that strip and clipped, so a dot that starts a line is hidden.
   return (
     <div className={`overflow-hidden ${compact ? "mb-3" : "mb-5"}`}>
-      <div className="-ml-6 flex flex-wrap items-center gap-y-1.5 text-xs uppercase tracking-wider">
-        <span className="pl-6 font-mono text-accent normal-case tracking-normal">
+      <div className="-ml-6 flex flex-wrap items-center gap-y-1.5 text-[13px]">
+        <span className="pl-6 font-mono text-accent">
           / {String(number).padStart(2, "0")}
         </span>
         {project.label.map((part, i) => (
@@ -118,7 +137,7 @@ export function UnderTheHood({ points }: { points: string[] }) {
           >
             <ul className="mt-3 pl-4 border-l border-accent/30 space-y-2">
               {points.map((point) => (
-                <li key={point} className="text-[13px] text-charcoal-muted leading-relaxed">
+                <li key={point} className="text-sm text-charcoal-muted leading-relaxed">
                   {point}
                 </li>
               ))}
@@ -142,7 +161,7 @@ export function ProjectLinks({ project, compact = false }: { project: Project; c
           href={live}
           target="_blank"
           rel="noopener noreferrer"
-          className={`group/btn inline-flex items-center gap-2 rounded-full bg-white text-slate-900 font-medium hover:shadow-[0_0_30px_rgba(88,166,255,0.45)] transition-shadow ${size}`}
+          className={`group/btn inline-flex items-center gap-2 rounded-full bg-white text-slate-900 font-medium hover:shadow-[0_0_30px_rgba(124,178,255,0.45)] transition-shadow ${size}`}
         >
           <ExternalLink size={iconSize} />
           Live demo

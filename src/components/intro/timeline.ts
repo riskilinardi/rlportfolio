@@ -1,5 +1,6 @@
 import { INTRO_QUESTION, INTRO_STEPS } from "@/data/intro";
 import { agentCallLength } from "@/components/trace/Trace";
+import { STARS_LIT_MS } from "./signal-field/config";
 
 /*
  * The intro's timeline in ms from the start (about 5.6s to the handoff):
@@ -29,7 +30,7 @@ export const FORM_AT = CHECKED_AT + 60;
 export const ANSWER_AT = FORM_AT + 1050;
 export const HANDOFF_AT = ANSWER_AT + 1000;
 /** The overlay unmounts once every handoff animation has landed. */
-export const END_AT = HANDOFF_AT + 1900;
+export const END_AT = HANDOFF_AT + STARS_LIT_MS;
 
 export interface Progress {
   typed: number;

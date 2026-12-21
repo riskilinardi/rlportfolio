@@ -17,11 +17,11 @@ export const contentType = "image/png";
 const fontDir = join(process.cwd(), "node_modules/geist/dist/fonts");
 
 const colour = {
-  text: "#e6edf3",
-  muted: "#8b949e",
-  deep: "#7d8590",
-  accent: "#58a6ff",
-  accentLight: "#79c0ff",
+  text: "#e7ecf6",
+  muted: "#9aa3b9",
+  deep: "#7f89a3",
+  accent: "#7cb2ff",
+  accentLight: "#a9cdff",
   string: "#a5d6ff",
   method: "#d2a8ff",
   green: "#34d399",
@@ -53,7 +53,7 @@ export default async function OpengraphImage() {
           flexDirection: "column",
           padding: "44px 64px 52px",
           background:
-            "radial-gradient(ellipse at 50% 35%, rgba(31,111,235,0.28) 0%, transparent 60%), #0d1117",
+            "radial-gradient(ellipse at 50% 35%, rgba(59,120,231,0.28) 0%, transparent 60%), #070a13",
           color: colour.text,
           fontFamily: "Geist Mono",
         }}
@@ -83,8 +83,8 @@ export default async function OpengraphImage() {
             flex: 1,
             borderRadius: 22,
             border: "1px solid rgba(255,255,255,0.1)",
-            background: "#161b22",
-            boxShadow: "0 30px 120px -20px rgba(31,111,235,0.45)",
+            background: "#0e1322",
+            boxShadow: "0 30px 120px -20px rgba(59,120,231,0.45)",
             overflow: "hidden",
           }}
         >

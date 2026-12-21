@@ -1,11 +1,18 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { ArrowUpRight, FileText } from "lucide-react";
+import { ArrowDown, ArrowUpRight, FileText } from "lucide-react";
 import { SOCIAL_ICONS } from "@/components/ui/brand-icons";
 import { NoWrapParts } from "@/components/ui/NoWrapParts";
+import { askQuestions } from "@/data/ask";
 import { siteConfig } from "@/data/site";
+import { askStore } from "@/lib/ask";
 import { useIntro } from "@/lib/intro";
+
+/** Questions offered under the buttons; each opens Ask my portfolio on its answer. */
+const HERO_QUESTIONS = ["trackery", "ai", "hire"]
+  .map((id) => askQuestions.find((q) => q.id === id))
+  .filter((q) => q !== undefined);
 
 /*
  * The entrance is plain CSS (animate-hero-in). After the intro, the headline,
@@ -24,15 +31,18 @@ export function Hero() {
     return { className: "animate-hero-in", style: { animationDelay: `${delay}s` } };
   };
 
-  // After the intro, the rest waits until the particles have painted the headline.
-  const [badge, headline, copy, details, buttons, stats] = afterIntro
-    ? [1.25, 0, 1.3, 1.35, 1.45, 1.55]
-    : [0, 0.1, 0.3, 0.35, 0.5, 0.7];
+  // After the intro, the rest comes in while the particles are still painting
+  // the headline and the view tilts up, so the page is never empty.
+  const [badge, headline, copy, details, buttons, ask, stats] = afterIntro
+    ? [0.7, 0, 0.55, 0.6, 0.75, 0.85, 0.9]
+    : [0, 0.1, 0.3, 0.35, 0.5, 0.6, 0.7];
 
   const badgeIn = enter(badge);
   const headlineIn = enter(headline, afterIntro);
   const copyIn = enter(copy);
   const buttonsIn = enter(buttons);
+  const askIn = enter(ask);
+  const skyNoteIn = enter(stats + 0.35);
 
   return (
     <section
@@ -57,7 +67,7 @@ export function Hero() {
           className={`text-[clamp(2.5rem,7vw,6.5rem)] leading-[0.98] tracking-tight text-white font-light font-display mb-8 ${headlineIn.className}`}
         >
           I build{" "}
-          <span className={`italic text-gradient-blue ${afterIntro ? "headline-seal" : ""}`}>
+          <span className={`italic text-accent-light${afterIntro ? "headline-seal" : ""}`}>
             full-stack and <span className="whitespace-nowrap">AI apps</span>
           </span>{" "}
           that real people use.
@@ -82,7 +92,7 @@ export function Hero() {
               {
                 key: "label",
                 node: (
-                  <span className="text-[10px] uppercase tracking-[0.2em] text-charcoal-muted-deep">
+                  <span className="text-sm text-charcoal-muted-deep">
                     The short version
                   </span>
                 ),
@@ -131,11 +141,11 @@ export function Hero() {
         <div
           data-reveal
           style={buttonsIn.style}
-          className={`flex flex-wrap items-center gap-3 mb-16 ${buttonsIn.className}`}
+          className={`flex flex-wrap items-center gap-3 mb-6 ${buttonsIn.className}`}
         >
           <a
             href="#work"
-            className="group relative px-6 py-3.5 rounded-full bg-white text-slate-900 text-sm font-medium overflow-hidden transition-all hover:shadow-[0_0_40px_rgba(88,166,255,0.5)]"
+            className="group relative px-6 py-3.5 rounded-full bg-white text-slate-900 text-sm font-medium overflow-hidden transition-all hover:shadow-[0_0_40px_rgba(124,178,255,0.5)]"
           >
             <span className="relative z-10 flex items-center gap-2">
               See my work
@@ -164,7 +174,7 @@ export function Hero() {
 
           <a
             href="#about"
-            className="group px-6 py-3.5 rounded-full border border-white/10 bg-white/5 text-sm text-white hover:border-accent/40 hover:bg-accent/10 transition-all"
+            className="group hidden sm:block px-6 py-3.5 rounded-full border border-white/10 bg-white/5 text-sm text-white hover:border-accent/40 hover:bg-accent/10 transition-all"
           >
             <span className="flex items-center gap-2">
               About me
@@ -172,7 +182,15 @@ export function Hero() {
             </span>
           </a>
 
-          <div className="flex items-center gap-1 ml-2">
+          <div className="flex items-center gap-1 sm:ml-2">
+            {/* On a phone the pill would take a row of its own. */}
+            <a
+              href="#about"
+              className="sm:hidden flex items-center gap-1.5 py-3 pr-3 text-sm text-charcoal-text hover:text-white transition-colors"
+            >
+              About me
+              <ArrowDown size={14} className="text-accent" />
+            </a>
             {siteConfig.socials.map((social) => {
               const Icon = SOCIAL_ICONS[social.platform];
               return (
@@ -191,6 +209,31 @@ export function Hero() {
           </div>
         </div>
 
+        <div
+          data-reveal
+          style={askIn.style}
+          className={`flex flex-wrap items-center gap-2 mb-14 ${askIn.className}`}
+        >
+          <button
+            type="button"
+            onClick={() => askStore.set(true)}
+            className="inline-flex items-center gap-2 py-1.5 pr-2 font-mono text-[13px] text-charcoal-muted hover:text-white transition-colors"
+          >
+            <span className="text-accent">&gt;&gt;&gt;</span>
+            Ask my portfolio
+          </button>
+          {HERO_QUESTIONS.map((question) => (
+            <button
+              key={question.id}
+              type="button"
+              onClick={() => askStore.ask(question.id)}
+              className="px-3 py-1.5 rounded-full border border-white/10 bg-charcoal-surface/60 text-[13px] text-charcoal-text hover:border-accent/50 hover:text-white transition-colors"
+            >
+              {question.question}
+            </button>
+          ))}
+        </div>
+
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-8 lg:gap-10 pt-8 border-t border-white/5">
           {siteConfig.stats.map((stat, i) => {
             const statIn = enter(stats + i * 0.06, targetsFromIntro);
@@ -205,7 +248,7 @@ export function Hero() {
                   )}
                   {stat.value}
                 </div>
-                <div className="text-xs uppercase tracking-wider text-charcoal-muted-deep group-hover:text-accent-light transition-colors">
+                <div className="text-sm text-charcoal-muted-deep group-hover:text-accent-light transition-colors">
                   {stat.label}
                   {stat.href && <ArrowUpRight size={12} className="inline ml-1 -mt-0.5" />}
                 </div>
@@ -230,6 +273,14 @@ export function Hero() {
             );
           })}
         </div>
+
+        <p
+          data-reveal
+          style={skyNoteIn.style}
+          className={`mt-10 font-display italic text-[15px] md:text-base text-charcoal-muted ${skyNoteIn.className}`}
+        >
+          {siteConfig.skyNote}
+        </p>
       </div>
     </section>
   );
