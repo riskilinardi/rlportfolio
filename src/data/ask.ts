@@ -64,7 +64,7 @@ export const askQuestions: AskQuestion[] = [
     ],
     answer:
       "Three projects, each built to show how it got its answer: an agent that shows every step, document Q&A that points to the exact page, and a fake news detector that shows which words made it decide.",
-    action: { kind: "scroll", label: "Show me the AI projects", target: "project-let-it-cook" },
+    action: { kind: "scroll", label: "Show me the AI projects", target: "work-ai" },
   },
   {
     id: "hire",

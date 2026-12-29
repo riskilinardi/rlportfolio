@@ -4,7 +4,14 @@ import { useId, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, ChevronDown, ExternalLink } from "lucide-react";
 import { GithubIcon } from "@/components/ui/brand-icons";
+import { IMPLIED_TECH } from "@/data/stack";
 import type { Project, ProjectMetric } from "@/types";
+
+/** The stack filter, as the tech chips on a project use it. */
+export interface TechFilter {
+  selected: string | null;
+  onSelect: (tech: string) => void;
+}
 
 /**
  * Gradient border. The hover state fades in a second layer, so it never repaints.
@@ -13,19 +20,15 @@ import type { Project, ProjectMetric } from "@/types";
 export function CardFrame({
   id,
   open = false,
-  step,
   children,
 }: {
   id: string;
   open?: boolean;
-  /** Its index among the large projects, for the pinned screenshot (Work.tsx). */
-  step?: number;
   children: ReactNode;
 }) {
   return (
     <article
       id={id}
-      data-project-step={step}
       className={`group relative h-full p-px rounded-3xl scroll-mt-24 bg-gradient-to-br from-accent/30 via-charcoal-border-hi/30 to-accent/30 ${
         open ? "lg:h-auto lg:p-0 lg:bg-none lg:rounded-none" : ""
       }`}
@@ -107,7 +110,7 @@ export function Metric({ metric, compact = false }: { metric: ProjectMetric; com
   );
 }
 
-export function UnderTheHood({ points }: { points: string[] }) {
+export function UnderTheHood({ points, planned }: { points: string[]; planned?: string[] }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   return (
@@ -142,10 +145,80 @@ export function UnderTheHood({ points }: { points: string[] }) {
                 </li>
               ))}
             </ul>
+            {planned && (
+              <div className="mt-5 flex flex-wrap items-center gap-1.5">
+                <span className="mr-1 text-xs text-charcoal-muted">Planned</span>
+                {planned.map((item) => (
+                  <span
+                    key={item}
+                    className="px-2.5 py-1 rounded-full text-xs font-mono border border-dashed border-white/20 text-charcoal-muted"
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+/** The tools it's built with, each a button for the stack filter. */
+export function TechChips({ project, filter }: { project: Project; filter: TechFilter }) {
+  // A chip lights up when it is the selected tool, or implies it (Next.js for React).
+  const isSelected = (tag: string) =>
+    filter.selected !== null &&
+    (tag === filter.selected || (IMPLIED_TECH[filter.selected] ?? []).includes(tag));
+
+  return (
+    <div className="flex flex-wrap gap-1.5 mb-7 last:mb-0">
+      {project.tech.map((tag) => {
+        const active = isSelected(tag);
+        return (
+          <button
+            key={tag}
+            type="button"
+            onClick={() => filter.onSelect(tag)}
+            aria-pressed={active}
+            title={`Show projects that use ${tag}`}
+            className={`px-2.5 py-1 rounded-full text-xs font-mono border transition-colors ${
+              active
+                ? "bg-accent text-slate-900 border-accent"
+                : "bg-accent/10 text-accent-light border-accent/20 hover:border-accent/60"
+            }`}
+          >
+            {tag}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Everything below a project's name and tagline, where there's room for it. */
+export function ProjectDetails({ project, filter }: { project: Project; filter: TechFilter }) {
+  return (
+    <>
+      {project.metric && <Metric metric={project.metric} />}
+      {project.story && <p className="text-sm text-charcoal-muted leading-relaxed mb-5">{project.story}</p>}
+
+      <ul className="space-y-2.5 mb-6">
+        {project.highlights.map((highlight) => (
+          <li key={highlight} className="flex items-start gap-2.5 text-sm text-charcoal-muted leading-relaxed">
+            <span aria-hidden="true" className="mt-[0.55em] w-1 h-1 rounded-full bg-accent shrink-0" />
+            <span>{highlight}</span>
+          </li>
+        ))}
+      </ul>
+
+      {project.note && <p className="text-sm text-charcoal-muted leading-relaxed mb-6">{project.note}</p>}
+      {project.underTheHood && <UnderTheHood points={project.underTheHood} planned={project.planned} />}
+
+      <TechChips project={project} filter={filter} />
+      <ProjectLinks project={project} />
+    </>
   );
 }
 

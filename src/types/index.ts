@@ -11,6 +11,14 @@ export interface ProjectMetric {
   label: string;
 }
 
+/** The parts of the Work section, by what the projects show. */
+export type ProjectGroupId = "daily" | "ai" | "everyone" | "friends";
+
+export interface ProjectGroup {
+  id: ProjectGroupId;
+  title: string;
+}
+
 export interface Project {
   id: string;
   title: string;
@@ -18,22 +26,25 @@ export interface Project {
   label: string[];
   /** Turns the first label part into a status pill. In-progress projects don't count as shipped. */
   status?: "live" | "in-progress";
-  /** Large projects get a full-width card; compact ones share a row. */
-  size: "large" | "compact";
+  group: ProjectGroupId;
   type: ProjectType;
   tagline: string;
   metric?: ProjectMetric;
-  /** One line under the metric. Compact cards only. */
+  /** A line or two under the metric. */
   story?: string;
-  /** Short bullets. Compact cards fold them into "Under the hood". */
+  /** Short bullets. Compact cards fold these and the note into "Under the hood". */
   highlights: string[];
   note?: string;
   underTheHood?: string[];
   tech: string[];
+  /** What comes later. Labelled as planned, and left out of the stack filter. */
+  planned?: string[];
   links?: ProjectLinks;
   /** Screenshot path, plus its real size so the frame keeps its shape. */
   image?: string;
   imageSize?: { width: number; height: number };
+  /** Alt text, for a picture that needs more than "<title> screenshot". */
+  imageAlt?: string;
   /** A light screenshot: dimmed on the dark page until you point at its card. */
   lightImage?: boolean;
 }

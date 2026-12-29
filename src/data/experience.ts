@@ -3,7 +3,7 @@ import type { Award, ExperienceItem } from "@/types";
 export const experience: ExperienceItem[] = [
   {
     id: "since-graduating",
-    role: "Personal and freelance projects",
+    role: "Personal projects",
     period: "Apr 2026 to now",
     description:
       "Since graduating, I've kept building to sharpen my skills while I look for my next role. The biggest so far is Trackery.",
