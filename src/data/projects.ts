@@ -27,7 +27,7 @@ export const projects: Project[] = [
     ],
     note: "I'm the lead developer, working with a co-developer. It's an internal tool, so there's no public demo.",
     underTheHood: [
-      "React and Electron on the desktop, talking to a remote PostgreSQL database so stock stays in sync in real time.",
+      "React and Electron on the desktop, talking to one remote PostgreSQL database, so both warehouses work from the same records.",
       "A zero-trust network over Tailscale, so staff can reach the system from anywhere without the database ever being exposed to the public internet.",
       "The PostgreSQL schema is designed around how the business actually works day to day.",
     ],
@@ -50,7 +50,7 @@ export const projects: Project[] = [
     highlights: [
       "I built the agent loop myself in LangGraph, as a custom stateful graph.",
       "It can search the web, look through documents or use a calculator that never runs the AI's code.",
-      "You can watch every step live, with rate limits and LangSmith tracing behind it.",
+      "You can watch every step live, with rate limits and request logging behind it.",
     ],
     underTheHood: [
       "Function calling picks between web search, document retrieval over local embeddings and a calculator parsed from an AST, so it cannot run arbitrary code.",
@@ -187,7 +187,7 @@ export const projects: Project[] = [
       "A storybook website that guests opened from a QR code at a friend's Bharatanatyam dance recital.",
     metric: { value: "125", label: "visitors, and 14 wishes from guests in the live guestbook" },
     story:
-      "I built it solo in three weeks, with the dancer as my client and the show as a deadline that couldn't move.",
+      "I built it solo in three weeks, with the show as a deadline that couldn't move.",
     highlights: [
       "Guests light a lamp, then swipe through it like a book: the programme, the meaning of each piece, the song lyrics with translations and her teachers.",
       "On the night, each wish appeared on every phone as soon as it was sent, and lit a lamp in an arch of 108.",
@@ -215,7 +215,7 @@ export const projects: Project[] = [
     label: ["Web app"],
     group: "friends",
     type: "web",
-    tagline: "A fast portfolio for a Live2D artist, rebuilt from his slow Carrd page.",
+    tagline: "A fast portfolio for an artist friend, rebuilt from his slow Carrd page.",
     metric: { value: "0", label: "lines of code he has to touch to update it" },
     story: "He runs his gallery, commissions and details himself through a CMS.",
     highlights: [
